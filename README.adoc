@@ -230,6 +230,11 @@ $ ./app/target/appassembler/bin/jenkinsfile-runner \
   -a "param2=value2"
 ....
 
+To pass a Boolean instead of a string, use the exact value `boolean:true` or
+`boolean:false`. For example, `--arg BUILD_PACKAGE=boolean:false` makes
+`params.BUILD_PACKAGE` evaluate to false in a Groovy condition.
+Unprefixed values such as `false` remain strings.
+
 == Usage in Docker
 
 Containerized Pipeline execution is one of the main Jenkinsfile Runner use-cases.
