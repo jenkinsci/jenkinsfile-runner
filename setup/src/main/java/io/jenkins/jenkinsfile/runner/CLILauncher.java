@@ -5,17 +5,24 @@ import hudson.security.ACL;
 import io.jenkins.jenkinsfile.runner.bootstrap.commands.RunCLICommand;
 
 import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Sets up a Jenkins environment that provides an interactive CLI.
  */
 public class CLILauncher extends JenkinsLauncher<RunCLICommand> {
+    private static final Pattern REDIRECT = Pattern.compile("(?<!\\S)<");
+
     public CLILauncher(RunCLICommand command) {
         super(command);
     }
@@ -50,19 +57,34 @@ public class CLILauncher extends JenkinsLauncher<RunCLICommand> {
                 System.err.println("No such command, try 'help'.");
                 return;
             }
-            command.main(findArgsFromLineParts(parts), Locale.getDefault(), System.in, System.out, System.err);
+            runCommand(command, parts.length > 1 ? parts[1] : "");
+        } catch (IOException | IllegalArgumentException e) {
+            System.err.println("Invalid command input: " + e.getMessage());
         } catch (Exception e) {
             e.printStackTrace();
             System.err.println("An unexpected error occurred executing this command.");
         }
     }
 
-    private List<String> findArgsFromLineParts(String[] commandLineParts) {
-        if(commandLineParts.length > 1) {
-            return Arrays.asList(commandLineParts[1].split(" "));
-        } else {
-            return Collections.emptyList();
+    static void runCommand(CLICommand command, String args) throws IOException {
+        Matcher redirect = REDIRECT.matcher(args);
+        if (!redirect.find()) {
+            command.main(arguments(args), Locale.getDefault(), System.in, System.out, System.err);
+            return;
         }
+
+        List<String> commandArgs = arguments(args.substring(0, redirect.start()));
+        String path = args.substring(redirect.end()).strip();
+        if (path.isEmpty() || redirect.find()) {
+            throw new IllegalArgumentException("Expected one input file after <");
+        }
+        try (InputStream input = Files.newInputStream(Path.of(path))) {
+            command.main(commandArgs, Locale.getDefault(), input, System.out, System.err);
+        }
+    }
+
+    private static List<String> arguments(String args) {
+        return args.isEmpty() ? List.of() : Arrays.asList(args.split(" "));
     }
 
     @Override
