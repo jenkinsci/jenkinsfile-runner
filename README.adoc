@@ -124,6 +124,10 @@ Supported commands:
 * `cli` - Runs interactive https://www.jenkins.io/doc/book/managing/cli/[Jenkins CLI] from where you can access all standard
    Jenkins commands provided by the Jenkins core and installed plugins:
    `list-plugins`, `groovy`, `groovysh`, etc.
+   To read standard input from a local file for one command, enter
+   `create-job foo <config.xml` at the interactive prompt.
+   Everything after the redirection marker is the path, so paths with spaces
+   work without quotes. Relative paths start in the runner's working directory.
 * `generate-completion` - Generate bash/zsh completion script for Jenkinsfile Runner.
 * `version` - Shows the Jenkinsfile Runner version.
 * `help` - Displays help information about the specified command.
