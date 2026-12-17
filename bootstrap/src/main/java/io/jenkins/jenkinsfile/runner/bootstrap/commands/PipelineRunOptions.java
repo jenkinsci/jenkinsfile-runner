@@ -47,7 +47,7 @@ public class PipelineRunOptions extends PipelineOptions {
     public int buildNumber = 1;
 
     @CommandLine.Option(names = { "-a", "--arg" },
-            description = "Parameters to be passed to the build. Use multiple -a switches for multiple params")
+            description = "Build parameter in key=value form. Use boolean:true or boolean:false for Boolean values. Repeat -a for multiple parameters.")
     @CheckForNull
     public Map<String,String> workflowParameters;
 
