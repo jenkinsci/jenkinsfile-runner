@@ -4,9 +4,11 @@ import com.cloudbees.hudson.plugins.folder.Folder;
 import com.cloudbees.plugins.credentials.Credentials;
 import com.cloudbees.plugins.credentials.CredentialsUnavailableException;
 import hudson.model.Action;
+import hudson.model.BooleanParameterValue;
 import hudson.model.Cause;
 import hudson.model.CauseAction;
 import hudson.model.Failure;
+import hudson.model.ParameterValue;
 import hudson.model.ParametersAction;
 import hudson.model.StringParameterValue;
 import hudson.model.queue.QueueTaskFuture;
@@ -147,8 +149,15 @@ public class Runner {
       return new ParametersAction(runOptions.workflowParameters
             .entrySet()
             .stream()
-            .map(e -> new StringParameterValue(e.getKey(), e.getValue()))
+            .map(e -> createParameterValue(e.getKey(), e.getValue()))
             .collect(Collectors.toList()));
+    }
+
+    private static ParameterValue createParameterValue(String name, String value) {
+        if ("boolean:true".equals(value) || "boolean:false".equals(value)) {
+            return new BooleanParameterValue(name, "boolean:true".equals(value));
+        }
+        return new StringParameterValue(name, value);
     }
 
     private CauseAction createCauseAction(String cause) {
