@@ -30,6 +30,22 @@ public class ParametersTest {
     public Timeout globalTimeout = Timeout.seconds(120);
 
     @Test
+    public void explicitBooleanParameters() throws Throwable {
+        File jenkinsfile = tmp.newFile("Jenkinsfile");
+        FileUtils.writeStringToFile(jenkinsfile,
+                "assert params.enabled == true\n" +
+                "assert params.disabled == false\n" +
+                "assert params.text == 'false'\n" +
+                "assert params.other == 'boolean:maybe'\n",
+                Charset.defaultCharset());
+
+        int result = new JFRTestUtil().runAsCLI(jenkinsfile, Arrays.asList(
+                "--arg", "enabled=boolean:true", "-a", "disabled=boolean:false",
+                "-a", "text=false", "-a", "other=boolean:maybe"));
+        assertThat("JFR should be executed successfully", result, equalTo(0));
+    }
+
+    @Test
     public void scriptedPipeline() throws Throwable {
         File jenkinsfile = tmp.newFile("Jenkinsfile");
         FileUtils.writeStringToFile(jenkinsfile, "properties([\n" +
