@@ -150,6 +150,7 @@
                   <goal>assemble</goal>
                 </goals>
                 <configuration>
+                  <extraJvmArguments>${jfr.jvm.arguments}</extraJvmArguments>
                   <programs>
                     <program>
                       <id>jenkinsfile-runner</id>
