@@ -78,6 +78,7 @@ THE SOFTWARE.
     <jenkins-test-harness.version>2573.vd91b_8a_43e019</jenkins-test-harness.version>
     <!--TODO: Reenable once all the issues are fixed (JENKINS-57353)-->
     <spotbugs.failOnError>false</spotbugs.failOnError>
+    <jfr.jvm.arguments>--add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --enable-native-access=ALL-UNNAMED</jfr.jvm.arguments>
   </properties>
 
   <dependencyManagement>
@@ -194,11 +195,12 @@ THE SOFTWARE.
              (hudson.model.ParametersAction#parameterDefinitionNames touches
              AbstractList.modCount via reflection) and for the appassembler /
              plugin-manager classloader plumbing. Mirrors the flags baked into
-             app/pom.xml's appassembler config so 'mvn test' has the same JVM
-             posture as the produced bin/jenkinsfile-runner script. -->
+             app/pom.xml and packaging-parent-pom/pom.xml appassembler configs
+             so 'mvn test' has the same JVM posture as the produced
+             bin/jenkinsfile-runner script. -->
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
-          <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --enable-native-access=ALL-UNNAMED</argLine>
+          <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true ${jfr.jvm.arguments}</argLine>
         </configuration>
       </plugin>
       <plugin>
@@ -298,7 +300,7 @@ THE SOFTWARE.
             <artifactId>maven-surefire-plugin</artifactId>
             <version>${maven-surefire-plugin.version}</version>
             <configuration>
-              <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --enable-native-access=ALL-UNNAMED ${argLine}</argLine>
+              <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true ${jfr.jvm.arguments} ${argLine}</argLine>
             </configuration>
           </plugin>
         </plugins>

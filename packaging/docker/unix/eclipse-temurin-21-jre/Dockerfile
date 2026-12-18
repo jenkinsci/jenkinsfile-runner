@@ -26,8 +26,6 @@ RUN mkdir /app && unzip /jenkinsfile-runner/vanilla-package/target/war/jenkins.w
 FROM eclipse-temurin:21-jre
 RUN apt-get update && apt-get install wget && rm -rf /var/lib/apt/lists/*
 
-ENV JDK_21 true
-
 ENV JENKINS_UC https://updates.jenkins.io
 ENV CASC_JENKINS_CONFIG /usr/share/jenkins/ref/casc
 ENV JENKINS_PM_VERSION 2.13.2
