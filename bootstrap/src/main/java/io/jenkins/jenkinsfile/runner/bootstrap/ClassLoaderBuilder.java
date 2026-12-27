@@ -4,18 +4,20 @@ import java.io.File;
 import java.io.FileFilter;
 import java.io.IOException;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.security.AccessController;
 import java.security.PrivilegedAction;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * @author Kohsuke Kawaguchi
  */
 public class ClassLoaderBuilder {
     private final ClassLoader parent;
-    private final HashSet<URL> jars = new HashSet<>(48);
+    private final Map<URI, URL> jars = new LinkedHashMap<>(48);
 
     public ClassLoaderBuilder(ClassLoader parent) {
         this.parent = parent;
@@ -46,16 +48,19 @@ public class ClassLoaderBuilder {
     }
 
     public ClassLoaderBuilder collectJars(File dir) throws IOException {
-        return processJars(dir, (File)->true, (jar) -> jars.add(jar.toURI().toURL()));
+        return processJars(dir, file -> true, jar -> {
+            URI uri = jar.toURI();
+            jars.putIfAbsent(uri, uri.toURL());
+        });
     }
 
     public ClassLoaderBuilder excludeJars(File dir) throws IOException {
-        return processJars(dir, (File)->true, (jar) -> jars.remove(jar.toURI().toURL()));
+        return processJars(dir, file -> true, jar -> jars.remove(jar.toURI()));
     }
 
     public ClassLoader make() {
-        return AccessController.doPrivileged((PrivilegedAction<URLClassLoader>) () -> new URLClassLoader(jars.toArray(
-                new URL[jars.size()]), parent));
+        return AccessController.doPrivileged((PrivilegedAction<URLClassLoader>) () ->
+                new URLClassLoader(jars.values().toArray(URL[]::new), parent));
     }
 
     public interface JarHandler {
