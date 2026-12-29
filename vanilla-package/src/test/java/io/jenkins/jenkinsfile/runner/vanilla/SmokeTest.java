@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -51,6 +52,7 @@ public class SmokeTest {
         int result = new JFRTestUtil().runAsCLI(jenkinsfile);
         assertThat("JFR should be executed successfully", result, equalTo(0));
         assertThat(systemOut.getLog(), containsString("Hello, world!"));
+        assertNoJvmAccessWarnings();
     }
 
     @Test(timeout = Integer.MAX_VALUE)
@@ -207,6 +209,20 @@ public class SmokeTest {
         int result = new JFRTestUtil().runAsCLI(jenkinsfile);
         assertThat("JFR should be executed successfully", result, equalTo(0));
         assertThat(systemOut.getLog(), containsString("Hello, world!"));
+    }
+
+    private void assertNoJvmAccessWarnings() {
+        String stdout = systemOut.getLog().toLowerCase(Locale.ROOT);
+        String stderr = systemErr.getLog().toLowerCase(Locale.ROOT);
+        for (String disallowed : Arrays.asList(
+                "illegal reflective access",
+                "inaccessibleobjectexception",
+                "a restricted method",
+                "use --enable-native-access",
+                "illegal access operations")) {
+            assertThat(stdout, not(containsString(disallowed)));
+            assertThat(stderr, not(containsString(disallowed)));
+        }
     }
 
     @Test
